@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "beacon_freedom",
+  "version": "${version}",
+  "name": "Beacon Freedom",
+  "description": "Removes airborne and underwater mining penalties while inside an active beacon's range.",
+  "authors": ["Azzurone"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.azzurone.beaconfreedom.BeaconFreedom"]
+  },
+  "mixins": [
+    "beacon_freedom.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
