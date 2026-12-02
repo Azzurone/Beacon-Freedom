@@ -1,5 +1,6 @@
 package dev.azzurone.beaconfreedom;
 
+import dev.azzurone.beaconfreedom.mixin.BeaconBlockEntityAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -10,10 +11,6 @@ import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-/**
- * Checks loaded chunks only. Results are cached briefly because block-breaking
- * speed can be queried multiple times per client tick.
- */
 public final class BeaconRangeChecker {
     private static final int CACHE_TICKS = 5;
     private static final Map<Player, CacheEntry> CACHE = new WeakHashMap<>();
@@ -23,9 +20,7 @@ public final class BeaconRangeChecker {
     public static boolean isInsideActiveBeaconRange(Player player) {
         int tick = player.tickCount;
         CacheEntry cached = CACHE.get(player);
-        if (cached != null && tick - cached.tick < CACHE_TICKS) {
-            return cached.inside;
-        }
+        if (cached != null && tick - cached.tick < CACHE_TICKS) return cached.inside;
 
         boolean inside = scanLoadedBeacons(player);
         CACHE.put(player, new CacheEntry(tick, inside));
@@ -49,17 +44,14 @@ public final class BeaconRangeChecker {
                 for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
                     if (!(blockEntity instanceof BeaconBlockEntity beacon)) continue;
 
-                    int levels = beacon.getLevels();
+                    int levels = ((BeaconBlockEntityAccessor) beacon).beacon_freedom$getLevels();
                     if (levels <= 0) continue;
 
                     BlockPos beaconPos = beacon.getBlockPos();
                     int radius = 10 + levels * 10;
-
                     int dx = Math.abs(playerPos.getX() - beaconPos.getX());
                     int dz = Math.abs(playerPos.getZ() - beaconPos.getZ());
-                    if (dx <= radius && dz <= radius && player.getY() >= beaconPos.getY()) {
-                        return true;
-                    }
+                    if (dx <= radius && dz <= radius && player.getY() >= beaconPos.getY()) return true;
                 }
             }
         }
