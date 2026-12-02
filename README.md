@@ -1,32 +1,34 @@
-# Beacon Freedom (Minecraft 26.3 / Fabric)
+# Beacon Freedom 1.0.3 (Minecraft 26.3 / Fabric)
 
-A Fabric mod that removes the vanilla airborne and underwater block-mining speed penalties while a player is within an active beacon's range.
+Removes vanilla airborne and underwater block-mining speed penalties while the player is within the range of a working beacon.
 
 ## Behaviour
 
-- Beacon pyramid levels map to radii of 20 / 30 / 40 / 50 blocks.
-- Checks horizontal coverage and requires the player to be at or above the beacon.
-- Only beacons reporting a complete pyramid are considered.
-- Outside beacon range, vanilla mining behaviour is unchanged.
-- Aqua Affinity is respected; it does not receive an extra underwater multiplier.
-- No Haste, potion effects, economy, or changes to beacon effects are added.
+- Removes the airborne mining-speed divisor while inside beacon range.
+- Removes the submerged-mining-speed penalty while underwater in beacon range.
+- Leaves mining speed unchanged outside beacon range.
+- Keeps the other mining-speed calculations, including tool speed and block-breaking-speed modifiers.
+- Aqua Affinity needs no special multiplier: its submerged mining-speed value is already 1.0.
+- Requires a loaded beacon with a non-empty beam and a complete 1–4 layer pyramid.
+- Uses vanilla horizontal radii of 20 / 30 / 40 / 50 blocks.
+- Checks only already-loaded chunks and caches the result briefly.
 
 ## Build
 
-The project targets Minecraft 26.3 and Java 25.
+Requires Java 25 and the Minecraft 26.3 Fabric toolchain.
 
 ```bash
 gradle build
 ```
 
-The JAR should be produced in `build/libs/`.
+The mod JAR is generated in `build/libs/`.
 
 ## Install
 
-Install Fabric Loader and Fabric API for Minecraft 26.3, then place the built JAR in the `mods` folder.
+Install Fabric Loader and Fabric API for Minecraft 26.3, then place the built mod JAR in the `mods` folder.
 
-**Multiplayer:** Install this mod on both the server and each connecting client.
+For multiplayer, install the mod on both the server and each connecting client.
 
-## Development status
+## Verification
 
-This is an initial source drop. It has **not yet been compiled or tested in a live Minecraft 26.3 instance**. The first CI build will check dependency and compiler compatibility; runtime testing is still required.
+The GitHub Actions build checks compilation and packages the JAR. A successful build does not replace in-game testing. Test airborne mining, underwater mining with and without Aqua Affinity, beacon beam obstruction, and mining outside beacon range before treating the release as fully verified.
