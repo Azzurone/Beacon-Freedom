@@ -1,7 +1,7 @@
 package dev.azzurone.beaconfreedom;
 
-import dev.azzurone.beaconfreedom.mixin.BeaconBlockEntityAccessor;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -44,18 +44,53 @@ public final class BeaconRangeChecker {
                 for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
                     if (!(blockEntity instanceof BeaconBlockEntity beacon)) continue;
 
-                    int levels = ((BeaconBlockEntityAccessor) beacon).beacon_freedom$getLevels();
+                    BlockPos beaconPos = beacon.getBlockPos();
+                    int levels = getPyramidLevels(level, beaconPos);
                     if (levels <= 0) continue;
 
-                    BlockPos beaconPos = beacon.getBlockPos();
                     int radius = 10 + levels * 10;
                     int dx = Math.abs(playerPos.getX() - beaconPos.getX());
                     int dz = Math.abs(playerPos.getZ() - beaconPos.getZ());
+
+                    // Beacon range is horizontal; the player must be at or above its base.
                     if (dx <= radius && dz <= radius && player.getY() >= beaconPos.getY()) return true;
                 }
             }
         }
         return false;
+    }
+
+    /**
+     * Reconstruct the beacon pyramid from world blocks instead of reading the
+     * private 'levels' field. That field is not reliably synchronized to the
+     * client, where this mining-speed hook runs in single-player.
+     */
+    private static int getPyramidLevels(Level level, BlockPos beaconPos) {
+        int completeLevels = 0;
+
+        for (int layer = 1; layer <= 4; layer++) {
+            int y = beaconPos.getY() - layer;
+            boolean complete = true;
+
+            for (int dx = -layer; dx <= layer && complete; dx++) {
+                for (int dz = -layer; dz <= layer; dz++) {
+                    BlockPos basePos = new BlockPos(
+                            beaconPos.getX() + dx,
+                            y,
+                            beaconPos.getZ() + dz
+                    );
+                    if (!level.getBlockState(basePos).is(BlockTags.BEACON_BASE_BLOCKS)) {
+                        complete = false;
+                        break;
+                    }
+                }
+            }
+
+            if (!complete) break;
+            completeLevels = layer;
+        }
+
+        return completeLevels;
     }
 
     private record CacheEntry(int tick, boolean inside) {}
