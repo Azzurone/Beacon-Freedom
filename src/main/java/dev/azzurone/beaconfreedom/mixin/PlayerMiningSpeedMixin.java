@@ -2,21 +2,19 @@ package dev.azzurone.beaconfreedom.mixin;
 
 import dev.azzurone.beaconfreedom.BeaconRangeChecker;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
-import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(Player.class)
 public abstract class PlayerMiningSpeedMixin {
     /**
-     * Follow the working No Air Mining Penalty approach: replace the exact
-     * airborne divisor in Player#getDestroySpeed, but only inside beacon range.
+     * Replace the airborne divisor only while the player is inside an active
+     * beacon's effect volume.
      */
     @ModifyConstant(
         method = "getDestroySpeed",
@@ -31,30 +29,23 @@ public abstract class PlayerMiningSpeedMixin {
     }
 
     /**
-     * Underwater penalty is an attribute multiplication, not a constant.
-     * Correct the returned speed only while the eye is in water and the player
-     * is within a working beacon's effect volume.
+     * In 26.3, Player#getDestroySpeed reads the submerged multiplier through
+     * AttributeInstance#getValue(), not Player#getAttributeValue(). Redirect
+     * that exact read and substitute 1.0 only underwater inside beacon range.
      */
-    @Inject(method = "getDestroySpeed", at = @At("RETURN"), cancellable = true)
-    private void beacon_freedom$removeSubmergedPenalty(
-        BlockState state,
-        CallbackInfoReturnable<Float> cir
-    ) {
+    @Redirect(
+        method = "getDestroySpeed",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/ai/attributes/AttributeInstance;getValue()D"
+        )
+    )
+    private double beacon_freedom$removeSubmergedPenalty(AttributeInstance attributeInstance) {
         Player player = (Player) (Object) this;
-        if (!player.isEyeInFluid(FluidTags.WATER)
-            || !BeaconRangeChecker.isInsideActiveBeaconRange(player)) {
-            return;
+        if (player.isEyeInFluid(FluidTags.WATER)
+            && BeaconRangeChecker.isInsideActiveBeaconRange(player)) {
+            return 1.0D;
         }
-
-        float speed = cir.getReturnValueF();
-        double submergedMultiplier =
-            player.getAttributeValue(Attributes.SUBMERGED_MINING_SPEED);
-
-        if (speed > 0.0F
-            && submergedMultiplier > 0.0
-            && submergedMultiplier < 1.0
-            && Double.isFinite(submergedMultiplier)) {
-            cir.setReturnValue(speed / (float) submergedMultiplier);
-        }
+        return attributeInstance.getValue();
     }
 }
