@@ -1,22 +1,16 @@
 # Beacon Freedom 1.0.4 (Minecraft 26.3 / Fabric)
 
-Removes vanilla airborne and underwater block-mining penalties while the player is within the effect volume of a working beacon.
+Removes the vanilla airborne and underwater block-mining penalties while the player is inside the effect volume of an active beacon.
 
-## Behaviour
+## Implementation
 
-- Adjusts the final block-breaking progress used by vanilla block breaking.
-- Removes the airborne mining-speed divisor while inside an active beacon's range.
-- Removes the submerged-mining-speed penalty while underwater in beacon range.
-- Leaves mining speed unchanged outside beacon range.
-- Preserves tool speed, block hardness, mining efficiency, haste, fatigue, and other modifiers.
-- Aqua Affinity needs no special correction: its submerged-mining-speed value is already 1.0.
-- Requires a working beacon beam and a complete 1–4 layer pyramid.
-- Uses vanilla beacon radii of 20 / 30 / 40 / 50 blocks and the vanilla vertical effect volume.
-- Checks already-loaded chunks only and caches the range result briefly.
-
-## Why this version changes the hook
-
-Versions 1.0.2 and 1.0.3 changed the return value of Player#getDestroySpeed. This version instead hooks BlockBehaviour#getDestroyProgress, the final per-tick block-breaking progress calculation. That is the value used by the block-breaking calculation, so it avoids relying on downstream callers consuming the modified intermediate speed.
+- Uses the same `@ModifyConstant` strategy as the supplied No Air Mining Penalty mod for the airborne divisor.
+- Targets Minecraft 26.3's `Player#getDestroySpeed` method and changes its airborne divisor from 5 to 1 only inside beacon range.
+- Corrects the submerged-mining-speed attribute multiplier at method return, only when the player's eyes are in water and they are inside beacon range.
+- Checks the beacon pyramid and unobstructed beam from world blocks.
+- Does not use `BeaconBlockEntity#getBeamSections()` as a range flag: in Minecraft 26.3, that method returns an empty list whenever the entity's `levels` field is zero, and that field is not restored by the block entity's `loadAdditional` method from the saved "Levels" value.
+- Uses vanilla's own beacon effect AABB and radii (20 / 30 / 40 / 50 blocks).
+- Scans already-loaded chunks only.
 
 ## Build
 
@@ -36,4 +30,4 @@ For multiplayer, install the mod on both the server and each connecting client.
 
 ## Verification status
 
-A successful GitHub Actions build confirms compilation and packaging only. It does not prove in-game behaviour. Test airborne mining, underwater mining with and without Aqua Affinity, obstructed beacon beams, and mining outside beacon range before treating this version as verified.
+A successful build confirms compilation and packaging only. It does not prove in-game behaviour. Test airborne mining, underwater mining with and without Aqua Affinity, obstructed beacon beams, and mining outside beacon range before treating this version as verified.
