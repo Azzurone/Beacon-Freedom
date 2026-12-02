@@ -4,19 +4,23 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BeaconBlockEntity;
+import net.minecraft.world.level.block.BeaconBeamBlock;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 
 import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Finds a working vanilla beacon without loading additional chunks.
+ * Checks beacon activation from world blocks rather than BeaconBlockEntity's
+ * beamSections/levels fields, which are not reliably populated on the client.
  */
 public final class BeaconRangeChecker {
-    private static final int CACHE_TICKS = 5;
+    private static final int CACHE_TICKS = 2;
     private static final int MAX_BEACON_RADIUS = 50;
     private static final Map<Player, CacheEntry> CACHE = new WeakHashMap<>();
 
@@ -44,7 +48,6 @@ public final class BeaconRangeChecker {
         Level level = player.level();
         AABB playerBounds = player.getBoundingBox();
 
-        // Include the player's full width when selecting candidate chunks.
         int minChunkX = ((int) Math.floor(playerBounds.minX - MAX_BEACON_RADIUS - 1)) >> 4;
         int maxChunkX = ((int) Math.floor(playerBounds.maxX + MAX_BEACON_RADIUS + 1)) >> 4;
         int minChunkZ = ((int) Math.floor(playerBounds.minZ - MAX_BEACON_RADIUS - 1)) >> 4;
@@ -52,24 +55,19 @@ public final class BeaconRangeChecker {
 
         for (int cx = minChunkX; cx <= maxChunkX; cx++) {
             for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
-                // Do not force-load chunks just to perform this check.
                 if (!level.hasChunk(cx, cz)) continue;
 
                 LevelChunk chunk = level.getChunk(cx, cz);
                 for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
                     if (!(blockEntity instanceof BeaconBlockEntity beacon)) continue;
 
-                    // The beam list is maintained by vanilla's beacon logic.
-                    // An empty list means the beam is currently obstructed/not active.
-                    if (beacon.getBeamSections().isEmpty()) continue;
-
                     BlockPos beaconPos = beacon.getBlockPos();
                     int levels = getPyramidLevels(level, beaconPos);
-                    if (levels == 0) continue;
+                    if (levels == 0 || !hasClearBeam(level, beaconPos)) continue;
 
                     int radius = 10 + levels * 10;
-                    // Match the vanilla beacon effect volume: expanded sideways and
-                    // downward by its radius, then extended upward through the dimension.
+
+                    // This is the same effect AABB used by vanilla BeaconBlockEntity.
                     AABB effectArea = new AABB(beaconPos)
                         .inflate(radius)
                         .expandTowards(0.0, level.getHeight(), 0.0);
@@ -111,6 +109,32 @@ public final class BeaconRangeChecker {
         }
 
         return completeLevels;
+    }
+
+    /**
+     * Mirrors vanilla's beam obstruction rule. A beam block or a block with
+     * light dampening below 15 does not obstruct the beacon; bedrock is exempt.
+     * This avoids querying getBeamSections(), which depends on client-side
+     * BeaconBlockEntity state that is not synchronized as a reliable range flag.
+     */
+    private static boolean hasClearBeam(Level level, BlockPos beaconPos) {
+        int surfaceY = level.getHeight(
+            Heightmap.Types.WORLD_SURFACE,
+            beaconPos.getX(),
+            beaconPos.getZ()
+        );
+
+        for (int y = beaconPos.getY() + 1; y <= surfaceY; y++) {
+            BlockPos beamPos = new BlockPos(beaconPos.getX(), y, beaconPos.getZ());
+            var state = level.getBlockState(beamPos);
+
+            if (state.getBlock() instanceof BeaconBeamBlock) continue;
+            if (state.getLightDampening() >= 15 && !state.is(Blocks.BEDROCK)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private record CacheEntry(int tick, boolean inside) {}
