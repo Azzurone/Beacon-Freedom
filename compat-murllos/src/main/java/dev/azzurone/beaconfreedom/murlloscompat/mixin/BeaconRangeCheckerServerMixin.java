@@ -23,7 +23,7 @@ public abstract class BeaconRangeCheckerServerMixin {
         if (cir.getReturnValueZ() || !(player.level() instanceof ServerLevel serverLevel)) return;
         int tick = player.tickCount;
         CacheEntry cached = CACHE.get(player);
-        if (cached != null && tick - cached.tick() < CACHE_TICKS) {
+        if (cached != null && tick >= cached.tick() && tick - cached.tick() < CACHE_TICKS) {
             if (cached.inside()) cir.setReturnValue(true);
             return;
         }
