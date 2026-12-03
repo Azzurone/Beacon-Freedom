@@ -7,7 +7,11 @@ public final class BeaconRangeMath {
     private BeaconRangeMath() {}
 
     public static boolean isWithinRange(Player player, BlockPos playerPos, BlockPos beaconPos, int radius) {
-        if (player.getY() < beaconPos.getY() || radius <= 0) return false;
+        if (radius <= 0) return false;
+
+        // Murllo's beacon radius is horizontal. Do not restrict coverage by
+        // player height: airborne and underwater players below the beacon
+        // should receive the same horizontal-radius coverage.
         long dx = (long) playerPos.getX() - beaconPos.getX();
         long dz = (long) playerPos.getZ() - beaconPos.getZ();
         long r = radius;
