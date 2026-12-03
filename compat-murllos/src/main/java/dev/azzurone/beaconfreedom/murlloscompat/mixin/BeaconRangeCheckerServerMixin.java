@@ -3,6 +3,7 @@ package dev.azzurone.beaconfreedom.murlloscompat.mixin;
 import com.murllo.beacon.BeaconRegionData;
 import com.murllo.beacon.BeaconRegionData.ActiveBeaconEntry;
 import dev.azzurone.beaconfreedom.BeaconRangeChecker;
+import dev.azzurone.beaconfreedom.murlloscompat.BeaconRangeMath;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
@@ -34,21 +35,13 @@ public abstract class BeaconRangeCheckerServerMixin {
         BlockPos playerPos = player.blockPosition();
         for (ActiveBeaconEntry entry : entries.values()) {
             if (entry.paused() || entry.radius() <= 0) continue;
-            if (beaconFreedomMurllosCompat$withinRange(player, playerPos, entry.pos(), entry.radius())) {
+            if (BeaconRangeMath.isWithinRange(player, playerPos, entry.pos(), entry.radius())) {
                 inside = true;
                 break;
             }
         }
         CACHE.put(player, new CacheEntry(tick, inside));
         if (inside) cir.setReturnValue(true);
-    }
-
-    static boolean beaconFreedomMurllosCompat$withinRange(Player player, BlockPos playerPos, BlockPos beaconPos, int radius) {
-        if (player.getY() < beaconPos.getY()) return false;
-        long dx = (long) playerPos.getX() - beaconPos.getX();
-        long dz = (long) playerPos.getZ() - beaconPos.getZ();
-        long r = radius;
-        return dx * dx + dz * dz <= r * r;
     }
 
     private record CacheEntry(int tick, boolean inside) {}
