@@ -29,6 +29,7 @@ loom {
     mods {
         "beacon_freedom_murllos_compat" {
             sourceSet sourceSets.main
+            sourceSet sourceSets.client
         }
     }
 }
