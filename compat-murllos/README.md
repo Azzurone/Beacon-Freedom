@@ -1,4 +1,4 @@
-# Beacon Freedom: Murllo's Beacons Compat
+# Beacon Freedom: Murllo's Compat
 
 Optional integration addon for **Beacon Freedom 1.0.5+** and **Murllo's Beacons 1.2.7+**.
 
@@ -32,4 +32,4 @@ The output JAR is in `build/libs/`.
 
 ## Compatibility target
 
-Minecraft 26.3 · Fabric Loader 0.20.1+ · Java 25 · Murllo's Beacons 1.2.7+
+Minecraft 26.3 · Fabric Loader 0.19.5+ · Java 25 · Murllo's Beacons 1.2.7+
