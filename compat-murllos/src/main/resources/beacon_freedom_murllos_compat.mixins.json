@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "dev.azzurone.beaconfreedom.murlloscompat.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "BeaconBlockEntityAccessor",
+    "BeaconRangeCheckerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
