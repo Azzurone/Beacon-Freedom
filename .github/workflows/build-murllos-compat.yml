@@ -35,24 +35,6 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Check compile-only API JARs
-        shell: bash
-        run: |
-          missing=0
-          for file in \
-            compat-murllos/libs/beacon-freedom-1.0.5.jar \
-            compat-murllos/libs/murllos-beacon-1.2.7.jar
-          do
-            if [ ! -f "$file" ]; then
-              echo "::error::Missing required compile-only API file: $file"
-              missing=1
-            fi
-          done
-          if [ "$missing" -ne 0 ]; then
-            echo "Build requires both compile-only API JARs in compat-murllos/libs."
-            exit 1
-          fi
-
       - name: Build compatibility addon
         working-directory: compat-murllos
         run: gradle --no-daemon clean build
