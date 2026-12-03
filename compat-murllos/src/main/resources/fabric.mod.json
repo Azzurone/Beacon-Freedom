@@ -7,7 +7,13 @@
   "authors": ["Azzurone"],
   "license": "MIT",
   "environment": "*",
-  "mixins": ["beacon_freedom_murllos_compat.mixins.json"],
+  "mixins": [
+    "beacon_freedom_murllos_compat.mixins.json",
+    {
+      "config": "beacon_freedom_murllos_compat.client.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "~26.3",
