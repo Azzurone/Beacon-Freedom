@@ -3,6 +3,7 @@ package dev.azzurone.beaconfreedom.murlloscompat.mixin;
 import com.murllo.beacon.client.ClientBeaconBeams;
 import com.murllo.beacon.network.SyncBeaconBeamsPayload.BeamEntry;
 import dev.azzurone.beaconfreedom.BeaconRangeChecker;
+import dev.azzurone.beaconfreedom.murlloscompat.BeaconRangeMath;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
@@ -33,7 +34,7 @@ public abstract class BeaconRangeCheckerClientMixin {
         BlockPos playerPos = player.blockPosition();
         for (BeamEntry beam : beams) {
             if (beam.paused() || beam.radius() <= 0) continue;
-            if (BeaconRangeCheckerServerMixin.beaconFreedomMurllosCompat$withinRange(
+            if (BeaconRangeMath.isWithinRange(
                     player, playerPos, beam.pos(), beam.radius())) {
                 inside = true;
                 break;
