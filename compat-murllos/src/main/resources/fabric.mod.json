@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "beacon_freedom_murllos_compat",
+  "version": "${version}",
+  "name": "Beacon Freedom: Murllo's Compat",
+  "description": "Integrates Murllo's Beacons with Beacon Freedom's mining range checks.",
+  "authors": ["Azzurone"],
+  "license": "MIT",
+  "environment": "*",
+  "mixins": [
+    "beacon_freedom_murllos_compat.mixins.json",
+    {
+      "config": "beacon_freedom_murllos_compat.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "beacon_freedom": ">=1.0.5",
+    "murllos-beacon": ">=1.2.7"
+  }
+}
