@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "beacon_freedom_murllos_compat",
   "version": "${version}",
-  "name": "Beacon Freedom: Murllo's Beacons Compat",
+  "name": "Beacon Freedom: Murllo's Compat",
   "description": "Integrates Murllo's Beacons with Beacon Freedom's mining range checks.",
   "authors": ["Azzurone"],
   "license": "MIT",
@@ -15,7 +15,7 @@
     }
   ],
   "depends": {
-    "fabricloader": ">=0.20.1",
+    "fabricloader": ">=0.19.5",
     "minecraft": "~26.3",
     "java": ">=25",
     "fabric-api": "*",
