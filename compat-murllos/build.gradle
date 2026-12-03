@@ -18,10 +18,6 @@ dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     modImplementation "net.fabricmc:fabric-loader:${loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
-
-    // Local compile-time APIs only. These JARs are not bundled in the output.
-    modCompileOnly files('libs/beacon-freedom-1.0.5.jar')
-    modCompileOnly files('libs/murllos-beacon-1.2.7.jar')
 }
 
 loom {
