@@ -25,9 +25,13 @@ public final class BeaconFreedom implements ModInitializer {
             (payload, context) -> BeaconFlightManager.toggle(context.player())
         );
 
-        ServerTickEvents.END_WORLD_TICK.register(level -> {
-            for (var player : level.players()) {
-                BeaconFlightManager.tick(player);
+        // 26.2+ renamed END_WORLD_TICK to END_LEVEL_TICK.
+        // END_SERVER_TICK remains stable and lets us visit every loaded level.
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            for (var level : server.getAllLevels()) {
+                for (var player : level.players()) {
+                    BeaconFlightManager.tick(player);
+                }
             }
         });
 
