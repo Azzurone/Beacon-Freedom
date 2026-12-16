@@ -4,19 +4,34 @@
   "version": "${version}",
   "name": "Beacon Freedom",
   "description": "Expands beacon utility with unrestricted beacon-assisted mining and Survival flight around fully maxed beacons.",
-  "authors": ["Azzurone"],
+  "authors": [
+    "Azzurone"
+  ],
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.azzurone.beaconfreedom.BeaconFreedom"],
-    "client": ["dev.azzurone.beaconfreedom.client.BeaconFreedomClient"]
+    "main": [
+      "dev.azzurone.beaconfreedom.BeaconFreedom"
+    ],
+    "client": [
+      "dev.azzurone.beaconfreedom.client.BeaconFreedomClient"
+    ],
+    "modmenu": [
+      "dev.azzurone.beaconfreedom.client.BeaconFreedomModMenu"
+    ]
   },
-  "mixins": ["beacon_freedom.mixins.json"],
+  "mixins": [
+    "beacon_freedom.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.19.5",
     "minecraft": "26.3",
     "java": ">=25",
     "fabric-api": "*",
     "fabric-key-mapping-api-v1": "*"
+  },
+  "suggests": {
+    "modmenu": "*",
+    "cloth-config": "*"
   }
 }
