@@ -85,7 +85,12 @@ public final class BeaconFlightManager {
     }
 
     public static void onDisconnect(ServerPlayer player) {
-        ACTIVE_FLIGHTS.remove(player.getUUID());
+        if (ACTIVE_FLIGHTS.remove(player.getUUID()) != null) {
+            var abilities = player.getAbilities();
+            abilities.flying = false;
+            abilities.mayfly = false;
+            player.onUpdateAbilities();
+        }
     }
 
     private static void revoke(ServerPlayer player, String message) {
