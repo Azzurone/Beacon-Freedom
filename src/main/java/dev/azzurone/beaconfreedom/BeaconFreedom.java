@@ -15,6 +15,7 @@ public final class BeaconFreedom implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        NatureBlessingConfig.load();
         PayloadTypeRegistry.serverboundPlay().register(
             ToggleBeaconFlightPayload.TYPE,
             ToggleBeaconFlightPayload.CODEC
