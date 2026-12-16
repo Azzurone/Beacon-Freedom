@@ -27,12 +27,12 @@ public final class BeaconFlightManager {
         }
 
         if (!player.isAlive() || player.gameMode.getGameModeForPlayer() != GameType.SURVIVAL) {
-            player.displayClientMessage(Component.literal("Beacon Flight is available only in Survival mode."), true);
+            player.sendSystemMessage(Component.literal("Beacon Flight is available only in Survival mode."), true);
             return;
         }
 
         if (!BeaconRangeChecker.isInsideMaxedActiveBeaconRange(player)) {
-            player.displayClientMessage(Component.literal("You need to be within range of an active, fully maxed beacon."), true);
+            player.sendSystemMessage(Component.literal("You need to be within range of an active, fully maxed beacon."), true);
             return;
         }
 
@@ -43,7 +43,7 @@ public final class BeaconFlightManager {
         player.onUpdateAbilities();
 
         ACTIVE_FLIGHTS.put(id, state);
-        player.displayClientMessage(Component.literal("Beacon Flight enabled."), true);
+        player.sendSystemMessage(Component.literal("Beacon Flight enabled."), true);
     }
 
     public static void tick(ServerPlayer player) {
@@ -68,13 +68,13 @@ public final class BeaconFlightManager {
         if (BeaconRangeChecker.isInsideMaxedActiveBeaconRange(player)) {
             if (state.outsideTicks > 0) {
                 state.outsideTicks = 0;
-                player.displayClientMessage(Component.literal("Beacon range restored. Flight continues."), true);
+                player.sendSystemMessage(Component.literal("Beacon range restored. Flight continues."), true);
             }
             return;
         }
 
         if (state.outsideTicks == 0) {
-            player.displayClientMessage(
+            player.sendSystemMessage(
                 Component.literal("Warning: return to a maxed beacon's range within 3 seconds!"),
                 true
             );
@@ -88,7 +88,7 @@ public final class BeaconFlightManager {
 
         if (state.outsideTicks % 20 == 0) {
             int secondsLeft = (GRACE_TICKS - state.outsideTicks) / 20;
-            player.displayClientMessage(
+            player.sendSystemMessage(
                 Component.literal("Beacon Flight range warning: " + secondsLeft + "s remaining."),
                 true
             );
@@ -109,7 +109,7 @@ public final class BeaconFlightManager {
         }
 
         if (message != null) {
-            player.displayClientMessage(Component.literal(message), true);
+            player.sendSystemMessage(Component.literal(message), true);
         }
         // No fall-distance reset or damage immunity: vanilla fall physics apply.
     }
