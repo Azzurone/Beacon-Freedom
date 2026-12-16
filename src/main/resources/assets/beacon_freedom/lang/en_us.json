@@ -1,0 +1,11 @@
+{
+  "key.category.beacon_freedom.controls": "Beacon Freedom",
+  "key.beacon_freedom.toggle_beacon_flight": "Toggle Beacon Flight",
+  "beacon_freedom.config.title": "Beacon Freedom Settings",
+  "beacon_freedom.config.nature": "Nature's Blessing",
+  "beacon_freedom.config.enabled": "Enable Nature's Blessing",
+  "beacon_freedom.config.stage1": "Stage 1 growth bonus (%)",
+  "beacon_freedom.config.stage2": "Stage 2 growth bonus (%)",
+  "beacon_freedom.config.stage3": "Stage 3 growth bonus (%)",
+  "beacon_freedom.config.stage4": "Stage 4 growth bonus (%)"
+}

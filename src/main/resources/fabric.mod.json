@@ -3,12 +3,22 @@
   "id": "beacon_freedom",
   "version": "${version}",
   "name": "Beacon Freedom",
-  "description": "Removes airborne and underwater mining penalties while inside an active beacon's range.",
-  "authors": ["Azzurone"],
+  "description": "Expands beacon utility with unrestricted beacon-assisted mining and Survival flight around fully maxed beacons.",
+  "authors": [
+    "Azzurone"
+  ],
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.azzurone.beaconfreedom.BeaconFreedom"]
+    "main": [
+      "dev.azzurone.beaconfreedom.BeaconFreedom"
+    ],
+    "client": [
+      "dev.azzurone.beaconfreedom.client.BeaconFreedomClient"
+    ],
+    "modmenu": [
+      "dev.azzurone.beaconfreedom.client.BeaconFreedomModMenu"
+    ]
   },
   "mixins": [
     "beacon_freedom.mixins.json"
@@ -17,6 +27,11 @@
     "fabricloader": ">=0.19.5",
     "minecraft": "26.3",
     "java": ">=25",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "fabric-key-mapping-api-v1": "*"
+  },
+  "suggests": {
+    "modmenu": "*",
+    "cloth-config": "*"
   }
 }
