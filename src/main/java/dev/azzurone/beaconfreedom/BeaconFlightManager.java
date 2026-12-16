@@ -37,11 +37,12 @@ public final class BeaconFlightManager {
         }
 
         var abilities = player.getAbilities();
+        FlightState state = new FlightState(abilities.mayfly, abilities.flying);
         abilities.mayfly = true;
         abilities.flying = false;
         player.onUpdateAbilities();
 
-        ACTIVE_FLIGHTS.put(id, new FlightState());
+        ACTIVE_FLIGHTS.put(id, state);
         player.displayClientMessage(Component.literal("Beacon Flight enabled."), true);
     }
 
@@ -49,8 +50,18 @@ public final class BeaconFlightManager {
         FlightState state = ACTIVE_FLIGHTS.get(player.getUUID());
         if (state == null) return;
 
-        if (!player.isAlive() || player.gameMode.getGameModeForPlayer() != GameType.SURVIVAL) {
-            revoke(player, null);
+        if (!player.isAlive()) {
+            ACTIVE_FLIGHTS.remove(player.getUUID());
+            return;
+        }
+
+        GameType gameType = player.gameMode.getGameModeForPlayer();
+        if (gameType != GameType.SURVIVAL) {
+            ACTIVE_FLIGHTS.remove(player.getUUID());
+            // Do not interfere with vanilla flight when the player changes to Creative/Spectator.
+            if (gameType != GameType.CREATIVE && gameType != GameType.SPECTATOR) {
+                restoreAbilities(player, state);
+            }
             return;
         }
 
@@ -85,21 +96,17 @@ public final class BeaconFlightManager {
     }
 
     public static void onDisconnect(ServerPlayer player) {
-        if (ACTIVE_FLIGHTS.remove(player.getUUID()) != null) {
-            var abilities = player.getAbilities();
-            abilities.flying = false;
-            abilities.mayfly = false;
-            player.onUpdateAbilities();
+        FlightState state = ACTIVE_FLIGHTS.remove(player.getUUID());
+        if (state != null && player.gameMode.getGameModeForPlayer() == GameType.SURVIVAL) {
+            restoreAbilities(player, state);
         }
     }
 
     private static void revoke(ServerPlayer player, String message) {
-        ACTIVE_FLIGHTS.remove(player.getUUID());
-
-        var abilities = player.getAbilities();
-        abilities.flying = false;
-        abilities.mayfly = false;
-        player.onUpdateAbilities();
+        FlightState state = ACTIVE_FLIGHTS.remove(player.getUUID());
+        if (state != null) {
+            restoreAbilities(player, state);
+        }
 
         if (message != null) {
             player.displayClientMessage(Component.literal(message), true);
@@ -107,7 +114,21 @@ public final class BeaconFlightManager {
         // No fall-distance reset or damage immunity: vanilla fall physics apply.
     }
 
+    private static void restoreAbilities(ServerPlayer player, FlightState state) {
+        var abilities = player.getAbilities();
+        abilities.flying = state.originalFlying;
+        abilities.mayfly = state.originalMayfly;
+        player.onUpdateAbilities();
+    }
+
     private static final class FlightState {
+        private final boolean originalMayfly;
+        private final boolean originalFlying;
         private int outsideTicks;
+
+        private FlightState(boolean originalMayfly, boolean originalFlying) {
+            this.originalMayfly = originalMayfly;
+            this.originalFlying = originalFlying;
+        }
     }
 }
