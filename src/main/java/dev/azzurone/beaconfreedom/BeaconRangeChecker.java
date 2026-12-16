@@ -92,6 +92,42 @@ public final class BeaconRangeChecker {
         return false;
     }
 
+
+    /**
+     * Returns the strongest Nature's Blessing bonus covering a crop position.
+     * The crop area, not the player, must be inside the beacon's range.
+     */
+    public static int getNatureBlessingBonus(Level level, BlockPos cropPos) {
+        if (!NatureBlessingConfig.enabled) return 0;
+        int bestBonus = 0;
+        int minChunkX = (cropPos.getX() - MAX_BEACON_RADIUS - 1) >> 4;
+        int maxChunkX = (cropPos.getX() + MAX_BEACON_RADIUS + 1) >> 4;
+        int minChunkZ = (cropPos.getZ() - MAX_BEACON_RADIUS - 1) >> 4;
+        int maxChunkZ = (cropPos.getZ() + MAX_BEACON_RADIUS + 1) >> 4;
+        AABB cropBounds = new AABB(cropPos);
+
+        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                if (!level.hasChunk(cx, cz)) continue;
+                LevelChunk chunk = level.getChunk(cx, cz);
+                for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
+                    if (!(blockEntity instanceof BeaconBlockEntity)) continue;
+                    BlockPos beaconPos = blockEntity.getBlockPos();
+                    int stage = getPyramidLevels(level, beaconPos);
+                    if (stage == 0 || !hasClearBeam(level, beaconPos)) continue;
+
+                    int radius = 10 + stage * 10;
+                    AABB range = new AABB(beaconPos).inflate(radius)
+                        .expandTowards(0.0, level.getHeight(), 0.0);
+                    if (range.intersects(cropBounds)) {
+                        bestBonus = Math.max(bestBonus, NatureBlessingConfig.bonusForStage(stage));
+                    }
+                }
+            }
+        }
+        return bestBonus;
+    }
+
     private static int getPyramidLevels(Level level, BlockPos beaconPos) {
         int completeLevels = 0;
 
